@@ -35,7 +35,7 @@ DEBUG = True
 
 # Hosts allowed to access the application
 # In production, add your domain names here
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['Debiprasadf1.pythonanywhere.com', 'debiprasadf1.pythonanywhere.com', '127.0.0.1', 'localhost']
 
 
 # Application definition
