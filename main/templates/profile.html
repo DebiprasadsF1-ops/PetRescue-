@@ -1,0 +1,531 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard | PetRescue{% endblock %}
+
+{% block content %}
+<style>
+/* =========================================================
+   PETRESCUE PROFILE DASHBOARD V2
+   Premium light theme | Bento grid | Responsive layout
+   Uses existing Django forms and profile-view context.
+========================================================= */
+.pr-dashboard {
+    --pr-ink: #172b25;
+    --pr-muted: #77877f;
+    --pr-green: #07875d;
+    --pr-green-dark: #056b49;
+    --pr-mint: #e8f7ef;
+    --pr-line: #e7eee9;
+    --pr-card: #ffffff;
+    --pr-bg: #f4f8f5;
+    background:
+        radial-gradient(ellipse at 8% 0%, rgba(31, 185, 128, .08), transparent 30%),
+        radial-gradient(ellipse at 100% 35%, rgba(67, 164, 132, .07), transparent 28%),
+        var(--pr-bg);
+    color: var(--pr-ink);
+    min-height: 100vh;
+    padding: 34px 0 70px;
+    font-family: 'Inter', 'Poppins', sans-serif;
+}
+.pr-dashboard * { box-sizing: border-box; }
+.pr-wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px; }
+
+.pr-topline {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:16px; margin-bottom:25px;
+}
+.pr-breadcrumb { color:var(--pr-muted); font-size:12px; }
+.pr-breadcrumb a { color:var(--pr-green); text-decoration:none; }
+.pr-eyebrow {
+    display:inline-flex; align-items:center; gap:7px;
+    color:var(--pr-green); background:var(--pr-mint);
+    border:1px solid #d8efe2; border-radius:30px;
+    padding:7px 12px; font-size:10px; font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase;
+}
+.pr-heading {
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:20px; margin-bottom:25px;
+}
+.pr-heading h1 {
+    margin:10px 0 5px; font-size:clamp(26px,4vw,37px);
+    font-weight:850; letter-spacing:-1.5px; color:var(--pr-ink);
+}
+.pr-heading p { color:var(--pr-muted); margin:0; font-size:13px; }
+.pr-date-chip {
+    padding:10px 14px; border:1px solid var(--pr-line);
+    background:rgba(255,255,255,.75); border-radius:13px;
+    color:var(--pr-muted); font-size:11px; white-space:nowrap;
+}
+
+.pr-card {
+    background:var(--pr-card); border:1px solid var(--pr-line);
+    border-radius:21px; box-shadow:0 8px 30px rgba(29,70,49,.045);
+}
+.pr-card-pad { padding:22px; }
+.pr-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:17px; }
+.pr-span-12 { grid-column:span 12; }
+.pr-span-8 { grid-column:span 8; }
+.pr-span-7 { grid-column:span 7; }
+.pr-span-6 { grid-column:span 6; }
+.pr-span-5 { grid-column:span 5; }
+.pr-span-4 { grid-column:span 4; }
+
+/* Profile hero */
+.pr-hero {
+    position:relative; overflow:hidden; padding:25px;
+    background:linear-gradient(115deg,#075b43 0%,#07875d 52%,#36b889 100%);
+    color:#fff; border:0; min-height:205px;
+}
+.pr-hero:before,.pr-hero:after {
+    content:""; position:absolute; border:1px solid rgba(255,255,255,.13);
+    border-radius:50%; pointer-events:none;
+}
+.pr-hero:before { width:300px;height:300px;right:-65px;top:-180px; }
+.pr-hero:after { width:220px;height:220px;right:45px;bottom:-170px; }
+.pr-hero-paw {
+    position:absolute; right:8%; top:22px; font-size:95px;
+    color:rgba(255,255,255,.10); transform:rotate(-17deg);
+}
+.pr-hero-content { position:relative; z-index:1; display:flex; align-items:center; gap:20px; }
+.pr-avatar {
+    width:94px;height:94px;flex:0 0 94px;border-radius:27px;
+    display:grid;place-items:center;background:rgba(255,255,255,.17);
+    border:2px solid rgba(255,255,255,.62); color:#fff;
+    font-size:35px;font-weight:850;box-shadow:0 10px 25px rgba(0,0,0,.12);
+    backdrop-filter:blur(8px);
+}
+.pr-hero h2 { font-size:25px;font-weight:850;letter-spacing:-.7px;margin:0 0 5px; }
+.pr-hero-email { color:rgba(255,255,255,.78);font-size:12px;overflow-wrap:anywhere; }
+.pr-member {
+    display:inline-flex;align-items:center;gap:7px;margin-top:12px;
+    padding:7px 11px;border-radius:30px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.24);font-size:10px;font-weight:750;
+}
+.pr-hero-actions { margin-left:auto; align-self:flex-start; }
+.pr-hero-actions a {
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    color:#075b43;background:#fff;border-radius:11px;padding:11px 14px;
+    font-size:11px;font-weight:800;transition:.2s ease;
+}
+.pr-hero-actions a:hover { transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12); }
+
+/* Stats */
+.pr-stat {
+    padding:19px; position:relative; overflow:hidden; min-height:126px;
+    transition:transform .2s ease,box-shadow .2s ease;
+}
+.pr-stat:hover { transform:translateY(-3px);box-shadow:0 13px 30px rgba(29,70,49,.09); }
+.pr-stat-top { display:flex;justify-content:space-between;align-items:center; }
+.pr-stat-icon {
+    width:39px;height:39px;border-radius:13px;display:grid;place-items:center;
+    background:var(--pr-mint);color:var(--pr-green);font-size:15px;
+}
+.pr-stat-value { font-size:31px;font-weight:850;letter-spacing:-1px;margin-top:12px;line-height:1; }
+.pr-stat-label { color:var(--pr-muted);font-size:11px;margin-top:6px;font-weight:650; }
+.pr-stat-note { position:absolute;right:18px;bottom:18px;color:#a2b1a8;font-size:10px; }
+
+/* Card headings */
+.pr-card-head { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px; }
+.pr-card-head h3 { margin:0;font-size:15px;font-weight:850;letter-spacing:-.25px; }
+.pr-card-head p { margin:4px 0 0;color:var(--pr-muted);font-size:11px; }
+.pr-card-head-icon {
+    width:37px;height:37px;display:grid;place-items:center;
+    border-radius:12px;background:var(--pr-mint);color:var(--pr-green);
+}
+
+/* Activity */
+.pr-activity-list { display:flex;flex-direction:column;gap:0; }
+.pr-activity {
+    display:flex;gap:13px;padding:13px 0;border-bottom:1px solid #edf2ee;
+}
+.pr-activity:last-child { border-bottom:0;padding-bottom:0; }
+.pr-activity-icon {
+    flex:0 0 37px;width:37px;height:37px;border-radius:12px;
+    display:grid;place-items:center;background:#f0f7f2;color:var(--pr-green);
+}
+.pr-activity-main { min-width:0;flex:1; }
+.pr-activity-title { font-size:12px;font-weight:800;margin:1px 0 4px; }
+.pr-activity-meta { font-size:10px;color:var(--pr-muted); }
+.pr-status {
+    display:inline-flex;align-items:center;padding:5px 9px;border-radius:30px;
+    font-size:9px;font-weight:800;text-transform:capitalize;white-space:nowrap;
+}
+.pr-status.pending { background:#fff5df;color:#a56b00; }
+.pr-status.accepted { background:#e7f8ee;color:#087747; }
+.pr-status.rejected { background:#fff0ef;color:#bd443d; }
+.pr-status.other { background:#edf2f5;color:#65747c; }
+.pr-empty {
+    text-align:center;padding:25px 15px;border:1px dashed #dce8df;
+    background:#fbfdfb;border-radius:15px;color:var(--pr-muted);
+}
+.pr-empty i { font-size:25px;color:#8bbca3;margin-bottom:10px; }
+.pr-empty strong { display:block;color:var(--pr-ink);font-size:12px;margin-bottom:4px; }
+.pr-empty span { font-size:10px; }
+
+/* Profile checklist and shortcuts */
+.pr-checklist { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.pr-check {
+    display:flex;align-items:center;gap:9px;padding:11px;
+    border:1px solid var(--pr-line);border-radius:12px;
+    font-size:10px;color:var(--pr-muted);
+}
+.pr-check i { color:var(--pr-green); }
+.pr-shortcuts { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.pr-shortcut {
+    display:flex;align-items:center;gap:11px;padding:13px;
+    border:1px solid var(--pr-line);border-radius:13px;
+    text-decoration:none;color:var(--pr-ink);transition:.2s ease;
+}
+.pr-shortcut:hover { border-color:#a9dbc0;background:#f8fcf9;transform:translateY(-2px);color:var(--pr-green-dark); }
+.pr-shortcut-icon {
+    width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+    border-radius:11px;background:var(--pr-mint);color:var(--pr-green);
+}
+.pr-shortcut strong { display:block;font-size:10px;font-weight:850; }
+.pr-shortcut small { display:block;font-size:9px;color:var(--pr-muted);margin-top:3px; }
+
+/* Edit profile form */
+.pr-form-section { padding-top:19px;margin-top:19px;border-top:1px solid var(--pr-line); }
+.pr-form-section:first-of-type { border-top:0;padding-top:0;margin-top:0; }
+.pr-form-section h4 { font-size:12px;font-weight:850;margin:0 0 14px; }
+.pr-form label { display:block;font-size:10px;font-weight:750;color:#506259;margin-bottom:7px; }
+.pr-form input,.pr-form textarea,.pr-form select {
+    display:block;width:100%;border:1px solid #e3ebe5;background:#f8faf8;
+    border-radius:11px;padding:12px 13px;color:var(--pr-ink);
+    font-family:inherit;font-size:11px;outline:none;transition:.2s ease;
+}
+.pr-form input:focus,.pr-form textarea:focus,.pr-form select:focus {
+    border-color:#46b98b;background:#fff;box-shadow:0 0 0 4px rgba(7,135,93,.08);
+}
+.pr-form textarea { min-height:105px;resize:vertical; }
+.pr-form .errorlist { color:#c43d3d;font-size:10px;padding-left:17px;margin:5px 0 0; }
+.pr-form .helptext { color:var(--pr-muted);font-size:9px; }
+.pr-form-actions { display:flex;gap:10px;flex-wrap:wrap;margin-top:20px; }
+.pr-btn-primary,.pr-btn-secondary {
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 17px;border-radius:11px;font-size:11px;font-weight:800;
+    text-decoration:none;transition:.2s ease;cursor:pointer;
+}
+.pr-btn-primary { border:0;background:var(--pr-green);color:#fff; }
+.pr-btn-primary:hover { background:var(--pr-green-dark);color:#fff;transform:translateY(-1px); }
+.pr-btn-secondary { border:1px solid var(--pr-line);background:#fff;color:var(--pr-muted); }
+.pr-btn-secondary:hover { border-color:#b9d9c5;color:var(--pr-green); }
+
+/* Alerts and motion */
+.pr-dashboard .alert { border-radius:12px;font-size:12px; }
+.pr-reveal { animation:prRise .55s both; }
+.pr-delay-1 { animation-delay:.06s; }
+.pr-delay-2 { animation-delay:.12s; }
+.pr-delay-3 { animation-delay:.18s; }
+@keyframes prRise { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
+
+@media(max-width:900px) {
+    .pr-span-8,.pr-span-7,.pr-span-6,.pr-span-5,.pr-span-4 { grid-column:span 12; }
+    .pr-heading { align-items:flex-start;flex-direction:column; }
+}
+@media(max-width:600px) {
+    .pr-wrap { padding:0 14px; }
+    .pr-dashboard { padding-top:23px; }
+    .pr-hero { padding:20px; }
+    .pr-hero-content { align-items:flex-start;flex-wrap:wrap; }
+    .pr-avatar { width:72px;height:72px;flex-basis:72px;border-radius:21px;font-size:27px; }
+    .pr-hero h2 { font-size:20px; }
+    .pr-hero-actions { margin-left:0;width:100%; }
+    .pr-hero-actions a { width:100%;justify-content:center; }
+    .pr-checklist,.pr-shortcuts { grid-template-columns:1fr; }
+    .pr-card-pad { padding:18px; }
+    .pr-topline { align-items:flex-start;flex-direction:column; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .pr-dashboard *, .pr-dashboard *:before, .pr-dashboard *:after {
+        animation:none !important;transition:none !important;scroll-behavior:auto !important;
+    }
+}
+</style>
+
+<section class="pr-dashboard">
+<div class="pr-wrap">
+
+    <!-- PAGE BREADCRUMB -->
+    <div class="pr-topline">
+        <div class="pr-breadcrumb">
+            <a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+            <i class="fas fa-chevron-right mx-2"></i> My Dashboard
+        </div>
+        <span class="pr-eyebrow"><i class="fas fa-paw"></i> Your rescue journey</span>
+    </div>
+
+    <!-- PERSONALIZED PAGE INTRO -->
+    <div class="pr-heading">
+        <div>
+            <h1>Welcome back, {{ user.first_name|default:user.username }} <span aria-hidden="true">👋</span></h1>
+            <p>Your kindness makes a difference. Here's your PetRescue activity at a glance.</p>
+        </div>
+        <div class="pr-date-chip"><i class="far fa-calendar-alt me-2"></i>Member since {{ user.date_joined|date:"M Y" }}</div>
+    </div>
+
+    <!-- DJANGO SUCCESS / ERROR MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="pr-grid">
+
+        <!-- PROFILE HERO / IDENTITY CARD -->
+        <div class="pr-span-12 pr-card pr-hero pr-reveal">
+            <div class="pr-hero-paw" aria-hidden="true"><i class="fas fa-paw"></i></div>
+            <div class="pr-hero-content">
+                <div class="pr-avatar" aria-label="Profile initials">
+                    {{ user.username|first|upper }}
+                </div>
+                <div>
+                    <h2>{{ user.get_full_name|default:user.username }}</h2>
+                    <div class="pr-hero-email">{{ user.email|default:"Add an email address to your account" }}</div>
+                    <div class="pr-member"><i class="fas fa-heart"></i> PETRESCUE COMMUNITY MEMBER</div>
+                </div>
+                <div class="pr-hero-actions">
+                    <a href="#edit-profile"><i class="fas fa-pen"></i> Edit profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- REAL DATABASE STATISTICS -->
+        <div class="pr-span-3 pr-card pr-stat pr-reveal pr-delay-1">
+            <div class="pr-stat-top">
+                <span class="pr-stat-icon"><i class="fas fa-paw"></i></span>
+                <i class="fas fa-arrow-up-right-from-square text-muted small"></i>
+            </div>
+            <div class="pr-stat-value">{{ total_reports|default:0 }}</div>
+            <div class="pr-stat-label">Pets reported</div>
+            <span class="pr-stat-note">Your contributions</span>
+        </div>
+
+        <div class="pr-span-3 pr-card pr-stat pr-reveal pr-delay-1">
+            <div class="pr-stat-top">
+                <span class="pr-stat-icon"><i class="fas fa-clipboard-list"></i></span>
+                <i class="fas fa-chart-simple text-muted small"></i>
+            </div>
+            <div class="pr-stat-value">{{ total_requests|default:0 }}</div>
+            <div class="pr-stat-label">Total requests</div>
+            <span class="pr-stat-note">Submitted by you</span>
+        </div>
+
+        <div class="pr-span-3 pr-card pr-stat pr-reveal pr-delay-2">
+            <div class="pr-stat-top">
+                <span class="pr-stat-icon"><i class="fas fa-hourglass-half"></i></span>
+                <i class="fas fa-clock text-muted small"></i>
+            </div>
+            <div class="pr-stat-value">{{ pending_requests|default:0 }}</div>
+            <div class="pr-stat-label">Awaiting review</div>
+            <span class="pr-stat-note">Pending requests</span>
+        </div>
+
+        <div class="pr-span-3 pr-card pr-stat pr-reveal pr-delay-2">
+            <div class="pr-stat-top">
+                <span class="pr-stat-icon"><i class="fas fa-circle-check"></i></span>
+                <i class="fas fa-heart text-muted small"></i>
+            </div>
+            <div class="pr-stat-value">{{ accepted_requests|default:0 }}</div>
+            <div class="pr-stat-label">Accepted requests</div>
+            <span class="pr-stat-note">Reviewed by our team</span>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="pr-span-7 pr-card pr-card-pad pr-reveal pr-delay-2">
+            <div class="pr-card-head">
+                <div>
+                    <h3>Recent activity</h3>
+                    <p>Your latest pet reports and requests</p>
+                </div>
+                <span class="pr-card-head-icon"><i class="fas fa-clock-rotate-left"></i></span>
+            </div>
+
+            {% if recent_requests %}
+                <div class="pr-activity-list">
+                    {% for item in recent_requests %}
+                        <div class="pr-activity">
+                            <div class="pr-activity-icon">
+                                {% if item.request_type == 'lost' %}
+                                    <i class="fas fa-magnifying-glass"></i>
+                                {% elif item.request_type == 'found' %}
+                                    <i class="fas fa-paw"></i>
+                                {% else %}
+                                    <i class="fas fa-heart"></i>
+                                {% endif %}
+                            </div>
+                            <div class="pr-activity-main">
+                                <div class="pr-activity-title">
+                                    {{ item.get_request_type_display|default:item.request_type|title }} request
+                                    {% if item.pet %} · {{ item.pet.pet_type|title }}{% endif %}
+                                </div>
+                                <div class="pr-activity-meta">
+                                    {% if item.pet and item.pet.breed %}{{ item.pet.breed }} · {% endif %}
+                                    {{ item.created_at|date:"M d, Y · h:i A" }}
+                                </div>
+                            </div>
+                            {% with status_value=item.status|lower %}
+                                <span class="pr-status {% if status_value == 'pending' %}pending{% elif status_value == 'accepted' %}accepted{% elif status_value == 'rejected' %}rejected{% else %}other{% endif %}">
+                                    {{ item.get_status_display|default:item.status }}
+                                </span>
+                            {% endwith %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'my_reports' %}" class="small text-success fw-bold text-decoration-none">
+                        View all reports <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            {% else %}
+                <div class="pr-empty">
+                    <i class="fas fa-paw d-block"></i>
+                    <strong>Your activity will appear here</strong>
+                    <span>You haven't submitted any pet reports or requests yet.</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- PROFILE CHECKLIST -->
+        <div class="pr-span-5 pr-card pr-card-pad pr-reveal pr-delay-3">
+            <div class="pr-card-head">
+                <div>
+                    <h3>Your profile</h3>
+                    <p>A few details help the community connect with you</p>
+                </div>
+                <span class="pr-card-head-icon"><i class="fas fa-user-check"></i></span>
+            </div>
+
+            <div class="pr-checklist">
+                <div class="pr-check">
+                    <i class="{% if user.username %}fas fa-circle-check{% else %}far fa-circle{% endif %}"></i>
+                    Account name
+                </div>
+                <div class="pr-check">
+                    <i class="{% if user.email %}fas fa-circle-check{% else %}far fa-circle{% endif %}"></i>
+                    Email address
+                </div>
+                <div class="pr-check">
+                    <i class="{% if user.profile.bio %}fas fa-circle-check{% else %}far fa-circle{% endif %}"></i>
+                    About you
+                </div>
+                <div class="pr-check">
+                    <i class="{% if user.profile.location %}fas fa-circle-check{% else %}far fa-circle{% endif %}"></i>
+                    Location
+                </div>
+                <div class="pr-check">
+                    <i class="{% if user.phone_number %}fas fa-circle-check{% else %}far fa-circle{% endif %}"></i>
+                    Phone number
+                </div>
+                <div class="pr-check">
+                    <i class="{% if user.profile.birth_date %}fas fa-circle-check{% else %}far fa-circle{% endif %}"></i>
+                    Date of birth
+                </div>
+            </div>
+
+            <a href="#edit-profile" class="pr-btn-secondary mt-3 w-100">
+                <i class="fas fa-pen"></i> Complete your details
+            </a>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="pr-span-12 pr-card pr-card-pad pr-reveal">
+            <div class="pr-card-head">
+                <div>
+                    <h3>Make a difference today</h3>
+                    <p>Quick links to the most useful PetRescue actions</p>
+                </div>
+                <span class="pr-card-head-icon"><i class="fas fa-bolt"></i></span>
+            </div>
+
+            <div class="pr-shortcuts">
+                <a class="pr-shortcut" href="{% url 'report_lost_pet' %}">
+                    <span class="pr-shortcut-icon"><i class="fas fa-magnifying-glass"></i></span>
+                    <span><strong>Report a lost pet</strong><small>Help bring a missing pet home</small></span>
+                </a>
+                <a class="pr-shortcut" href="{% url 'report_found_pet' %}">
+                    <span class="pr-shortcut-icon"><i class="fas fa-paw"></i></span>
+                    <span><strong>Report a found pet</strong><small>Help reunite a pet with its family</small></span>
+                </a>
+                <a class="pr-shortcut" href="{% url 'my_reports' %}">
+                    <span class="pr-shortcut-icon"><i class="fas fa-folder-open"></i></span>
+                    <span><strong>My reports</strong><small>Track your submitted reports</small></span>
+                </a>
+                <a class="pr-shortcut" href="{% url 'home' %}">
+                    <span class="pr-shortcut-icon"><i class="fas fa-compass"></i></span>
+                    <span><strong>Explore PetRescue</strong><small>Discover more ways to help</small></span>
+                </a>
+            </div>
+        </div>
+
+        <!-- EDIT PROFILE FORM -->
+        <div class="pr-span-12 pr-card pr-card-pad pr-reveal" id="edit-profile">
+            <div class="pr-card-head">
+                <div>
+                    <h3>Personal information</h3>
+                    <p>Keep your account details accurate and up to date</p>
+                </div>
+                <span class="pr-card-head-icon"><i class="fas fa-user-pen"></i></span>
+            </div>
+
+            <form method="POST" class="pr-form">
+                {% csrf_token %}
+
+                <div class="pr-form-section">
+                    <h4><i class="fas fa-id-card text-success me-2"></i>Account details</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ u_form.username.id_for_label }}">Username</label>
+                            {{ u_form.username }}
+                            {{ u_form.username.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ u_form.email.id_for_label }}">Email address</label>
+                            {{ u_form.email }}
+                            {{ u_form.email.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pr-form-section">
+                    <h4><i class="fas fa-address-card text-success me-2"></i>About you</h4>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="{{ p_form.bio.id_for_label }}">Biography</label>
+                            {{ p_form.bio }}
+                            {{ p_form.bio.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ p_form.location.id_for_label }}">Location</label>
+                            {{ p_form.location }}
+                            {{ p_form.location.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ p_form.birth_date.id_for_label }}">Date of birth</label>
+                            {{ p_form.birth_date }}
+                            {{ p_form.birth_date.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pr-form-actions">
+                    <button type="submit" class="pr-btn-primary">
+                        <i class="fas fa-floppy-disk"></i> Save changes
+                    </button>
+                    <a href="{% url 'profile' %}" class="pr-btn-secondary">
+                        <i class="fas fa-rotate-left"></i> Discard changes
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+</section>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ pet.breed }} - Pet Details | PetRescue{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="{% url 'find_pets' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fas fa-arrow-left me-2"></i>
+            Back to Find Pets
+        </a>
+    </div>
+
+    <!-- Pet Details Card -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+        <div class="row g-0">
+
+            <!-- Pet Image -->
+            <div class="col-lg-6">
+
+                {% if pet.image %}
+                    <img
+                        src="{{ pet.image.url }}"
+                        alt="{{ pet.breed }}"
+                        class="pet-detail-image"
+                    >
+                {% else %}
+                    <div class="no-image d-flex flex-column justify-content-center align-items-center">
+                        <i class="fas fa-paw fa-5x text-muted mb-3"></i>
+                        <p class="text-muted mb-0">No photo available</p>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Pet Information -->
+            <div class="col-lg-6">
+
+                <div class="p-4 p-lg-5">
+
+                    <!-- Status -->
+                    <div class="mb-3">
+                        {% if pet.status == 'adoptable' %}
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                <i class="fas fa-heart me-1"></i>
+                                Available for Adoption
+                            </span>
+                        {% elif pet.status == 'found' %}
+                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                <i class="fas fa-paw me-1"></i>
+                                Found Pet
+                            </span>
+                        {% elif pet.status == 'lost' %}
+                            <span class="badge bg-danger rounded-pill px-3 py-2">
+                                <i class="fas fa-search me-1"></i>
+                                Lost Pet
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Pet Name / Breed -->
+                    <h1 class="fw-bold gradient-text mb-2">
+                        {{ pet.breed }}
+                    </h1>
+
+                    <p class="text-muted mb-4">
+                        <i class="fas fa-paw me-2"></i>
+                        {{ pet.get_pet_type_display }}
+                    </p>
+
+                    <!-- Pet Information -->
+                    <div class="pet-info-box mb-4">
+
+                        <div class="info-row">
+                            <span>
+                                <i class="fas fa-dog me-2"></i>
+                                Pet Type
+                            </span>
+                            <strong>{{ pet.get_pet_type_display }}</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>
+                                <i class="fas fa-dna me-2"></i>
+                                Breed
+                            </span>
+                            <strong>{{ pet.breed }}</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>
+                                <i class="fas fa-palette me-2"></i>
+                                Color
+                            </span>
+                            <strong>{{ pet.color }}</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>
+                                <i class="fas fa-map-marker-alt me-2"></i>
+                                Location
+                            </span>
+                            <strong>{{ pet.location }}</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>
+                                <i class="fas fa-calendar-alt me-2"></i>
+                                Reported
+                            </span>
+                            <strong>{{ pet.created_at|date:"M d, Y" }}</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- Description -->
+                    <h5 class="fw-bold mb-2">
+                        About This Pet
+                    </h5>
+
+                    {% if pet.description %}
+                        <p class="text-secondary lh-lg">
+                            {{ pet.description }}
+                        </p>
+                    {% else %}
+                        <p class="text-muted">
+                            No additional description was provided.
+                        </p>
+                    {% endif %}
+
+                    <!-- Action -->
+                    {% if pet.status == 'adoptable' %}
+
+                        <div class="mt-4">
+                            <button class="btn btn-primary btn-lg rounded-pill px-5" disabled>
+                                <i class="fas fa-heart me-2"></i>
+                                Adoption Request — Coming Next
+                            </button>
+                        </div>
+
+                    {% elif pet.status == 'found' %}
+
+                        <div class="alert alert-info rounded-4 mt-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            This pet has been reported as found. Our adoption/request process will be available here.
+                        </div>
+
+                    {% elif pet.status == 'lost' %}
+
+                        <div class="alert alert-warning rounded-4 mt-4">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            This pet has been reported as lost.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block head_extra %}
+
+<style>
+
+    body {
+        background: linear-gradient(
+            135deg,
+            #f3f4ff 0%,
+            #d1f3ff 100%
+        );
+    }
+
+    .pet-detail-image {
+        width: 100%;
+        height: 100%;
+        min-height: 550px;
+        object-fit: cover;
+    }
+
+    .no-image {
+        min-height: 550px;
+        background: #f5f6f8;
+    }
+
+    .gradient-text {
+        background: linear-gradient(
+            90deg,
+            #0072ff,
+            #00c6ff
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .pet-info-box {
+        background: #f8f9fa;
+        border-radius: 18px;
+        padding: 10px 20px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 14px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-row span {
+        color: #6c757d;
+    }
+
+    .info-row strong {
+        text-align: right;
+        color: #212529;
+    }
+
+    .card {
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+    }
+
+    @media (max-width: 991px) {
+
+        .pet-detail-image,
+        .no-image {
+            min-height: 400px;
+        }
+
+    }
+
+    @media (max-width: 576px) {
+
+        .pet-detail-image,
+        .no-image {
+            min-height: 300px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .info-row strong {
+            text-align: left;
+        }
+
+    }
+
+</style>
+
+{% endblock %}

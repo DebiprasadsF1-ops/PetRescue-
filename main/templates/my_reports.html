@@ -1,0 +1,699 @@
+{% extends 'base.html' %}
+
+{% block title %}
+My Reports | PetRescue
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.my-reports-page {
+    min-height: 650px;
+    padding: 30px 0 60px;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.reports-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.reports-header h1 {
+    font-weight: 700;
+    color: #343a40;
+}
+
+.reports-header p {
+    color: #6c757d;
+    margin-bottom: 0;
+}
+
+
+/* =========================================================
+   STAT CARDS
+   ========================================================= */
+
+.report-stat {
+    border: none;
+    border-radius: 16px;
+
+    box-shadow:
+        0 4px 15px rgba(0,0,0,0.08);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.report-stat:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 8px 22px rgba(0,0,0,0.12);
+}
+
+.report-stat h3 {
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.report-stat p {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+.stat-total {
+    background: linear-gradient(
+        135deg,
+        #e3f2fd,
+        #90caf9
+    );
+
+    color: #0d47a1;
+}
+
+.stat-pending {
+    background: linear-gradient(
+        135deg,
+        #fff8e1,
+        #ffd54f
+    );
+
+    color: #795500;
+}
+
+.stat-accepted {
+    background: linear-gradient(
+        135deg,
+        #e8f5e9,
+        #81c784
+    );
+
+    color: #1b5e20;
+}
+
+.stat-rejected {
+    background: linear-gradient(
+        135deg,
+        #ffebee,
+        #ef9a9a
+    );
+
+    color: #b71c1c;
+}
+
+
+/* =========================================================
+   REPORT CARD
+   ========================================================= */
+
+.report-card {
+    border: none;
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 4px 18px rgba(0,0,0,0.08);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 10px 28px rgba(0,0,0,0.13);
+}
+
+
+/* =========================================================
+   PET IMAGE
+   ========================================================= */
+
+.report-image {
+    width: 100%;
+    height: 210px;
+
+    object-fit: cover;
+}
+
+.report-no-image {
+    width: 100%;
+    height: 210px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #f1f3f5;
+
+    color: #adb5bd;
+
+    font-size: 3rem;
+}
+
+
+/* =========================================================
+   REPORT CONTENT
+   ========================================================= */
+
+.report-body {
+    padding: 20px;
+}
+
+.report-title {
+    font-size: 1.15rem;
+
+    font-weight: 700;
+
+    color: #343a40;
+
+    margin-bottom: 10px;
+}
+
+.report-info {
+    color: #6c757d;
+
+    font-size: 0.9rem;
+
+    line-height: 1.7;
+}
+
+.report-info strong {
+    color: #495057;
+}
+
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
+.status-badge {
+    display: inline-block;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 0.78rem;
+
+    font-weight: 600;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-accepted {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-rejected {
+    background: #f8d7da;
+    color: #842029;
+}
+
+
+/* =========================================================
+   REQUEST TYPE
+   ========================================================= */
+
+.request-type {
+    display: inline-block;
+
+    padding: 4px 9px;
+
+    border-radius: 8px;
+
+    background: #f1f3f5;
+
+    color: #495057;
+
+    font-size: 0.75rem;
+
+    font-weight: 600;
+
+    margin-bottom: 8px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.empty-reports {
+    text-align: center;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    padding: 60px 25px;
+
+    box-shadow:
+        0 4px 18px rgba(0,0,0,0.07);
+}
+
+.empty-reports-icon {
+    font-size: 4rem;
+
+    color: #adb5bd;
+
+    margin-bottom: 20px;
+}
+
+.empty-reports h3 {
+    font-weight: 600;
+
+    color: #343a40;
+}
+
+.empty-reports p {
+    color: #6c757d;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 576px) {
+
+    .my-reports-page {
+        padding-top: 20px;
+    }
+
+    .report-image,
+    .report-no-image {
+        height: 190px;
+    }
+
+}
+
+</style>
+
+
+<div class="my-reports-page">
+
+    <div class="container">
+
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <div class="reports-header">
+
+            <h1>
+
+                <i class="fas fa-file-alt text-primary me-2"></i>
+
+                My Reports
+
+            </h1>
+
+            <p>
+                Track the pet reports you have submitted to PetRescue.
+            </p>
+
+        </div>
+
+
+
+        <!-- =================================================
+             STATISTICS
+             ================================================= -->
+
+        <div class="row g-3 mb-5">
+
+
+            <!-- TOTAL -->
+
+            <div class="col-6 col-lg-3">
+
+                <div class="card report-stat stat-total h-100">
+
+                    <div class="card-body text-center">
+
+                        <i class="fas fa-file-alt fa-2x mb-2"></i>
+
+                        <h3>
+                            {{ total_reports }}
+                        </h3>
+
+                        <p>
+                            Total Reports
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PENDING -->
+
+            <div class="col-6 col-lg-3">
+
+                <div class="card report-stat stat-pending h-100">
+
+                    <div class="card-body text-center">
+
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+
+                        <h3>
+                            {{ pending_reports }}
+                        </h3>
+
+                        <p>
+                            Pending
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ACCEPTED -->
+
+            <div class="col-6 col-lg-3">
+
+                <div class="card report-stat stat-accepted h-100">
+
+                    <div class="card-body text-center">
+
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+
+                        <h3>
+                            {{ accepted_reports }}
+                        </h3>
+
+                        <p>
+                            Accepted
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- REJECTED -->
+
+            <div class="col-6 col-lg-3">
+
+                <div class="card report-stat stat-rejected h-100">
+
+                    <div class="card-body text-center">
+
+                        <i class="fas fa-times-circle fa-2x mb-2"></i>
+
+                        <h3>
+                            {{ rejected_reports }}
+                        </h3>
+
+                        <p>
+                            Rejected
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             REPORTS
+             ================================================= -->
+
+        {% if reports %}
+
+
+            <div class="row g-4">
+
+
+                {% for report in reports %}
+
+
+                <div class="col-md-6 col-lg-4">
+
+
+                    <div class="card report-card h-100">
+
+
+                        <!-- PET IMAGE -->
+
+                        {% if report.pet.image %}
+
+                            <img
+                                src="{{ report.pet.image.url }}"
+                                alt="Photo of {{ report.pet.breed }}"
+                                class="report-image"
+                            >
+
+                        {% else %}
+
+                            <div class="report-no-image">
+
+                                <i class="fas fa-paw"></i>
+
+                            </div>
+
+                        {% endif %}
+
+
+
+                        <!-- REPORT INFORMATION -->
+
+                        <div class="report-body">
+
+
+                            <!-- REQUEST TYPE -->
+
+                            <div>
+
+                                {% if report.request_type == 'lost' %}
+
+                                    <span class="request-type">
+                                        <i class="fas fa-search me-1"></i>
+                                        Lost Pet Report
+                                    </span>
+
+                                {% elif report.request_type == 'found' %}
+
+                                    <span class="request-type">
+                                        <i class="fas fa-paw me-1"></i>
+                                        Found Pet Report
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="request-type">
+                                        <i class="fas fa-heart me-1"></i>
+                                        Adoption Inquiry
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+
+                            <!-- PET NAME / BREED -->
+
+                            <div class="report-title">
+
+                                {{ report.pet.breed }}
+
+                            </div>
+
+
+
+                            <!-- STATUS -->
+
+                            <div class="mb-3">
+
+                                {% if report.status == 'pending' %}
+
+                                    <span class="status-badge status-pending">
+
+                                        <i class="fas fa-clock me-1"></i>
+
+                                        Pending Review
+
+                                    </span>
+
+                                {% elif report.status == 'accepted' %}
+
+                                    <span class="status-badge status-accepted">
+
+                                        <i class="fas fa-check-circle me-1"></i>
+
+                                        Accepted
+
+                                    </span>
+
+                                {% elif report.status == 'rejected' %}
+
+                                    <span class="status-badge status-rejected">
+
+                                        <i class="fas fa-times-circle me-1"></i>
+
+                                        Rejected
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+
+                            <!-- DETAILS -->
+
+                            <div class="report-info">
+
+                                <div>
+
+                                    <strong>Type:</strong>
+
+                                    {{ report.pet.pet_type|title }}
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>Color:</strong>
+
+                                    {{ report.pet.color }}
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>Location:</strong>
+
+                                    {{ report.pet.location }}
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>Submitted:</strong>
+
+                                    {{ report.created_at|date:"M d, Y" }}
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- =================================================
+                 EMPTY STATE
+                 ================================================= -->
+
+            <div class="empty-reports">
+
+                <div class="empty-reports-icon">
+
+                    <i class="fas fa-paw"></i>
+
+                </div>
+
+
+                <h3>
+                    No Reports Yet
+                </h3>
+
+
+                <p>
+                    You haven't submitted any pet reports yet.
+                </p>
+
+
+                <div class="mt-4">
+
+                    <a
+                        href="{% url 'report_lost_pet' %}"
+                        class="btn btn-primary me-2"
+                    >
+
+                        <i class="fas fa-search me-2"></i>
+
+                        Report Lost Pet
+
+                    </a>
+
+
+                    <a
+                        href="{% url 'report_found_pet' %}"
+                        class="btn btn-success"
+                    >
+
+                        <i class="fas fa-paw me-2"></i>
+
+                        Report Found Pet
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+</div>
+
+{% endblock %}

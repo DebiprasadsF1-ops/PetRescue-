@@ -1,0 +1,1237 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block head_extra %}
+
+<link href="{% static 'css/admin.css' %}" rel="stylesheet">
+
+<style>
+
+/* =========================================================
+   GENERAL
+   ========================================================= */
+
+body {
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+}
+
+h2 {
+    font-weight: 600;
+    color: #343a40;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+p {
+    color: #6c757d;
+}
+
+
+/* =========================================================
+   STAT CARDS
+   ========================================================= */
+
+.stats-card {
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.stats-card-warning {
+    background: linear-gradient(135deg, #ffecb3, #ffca28);
+    color: #856404;
+}
+
+.stats-card-success {
+    background: linear-gradient(135deg, #c8e6c9, #66bb6a);
+    color: #1b5e20;
+}
+
+.stats-card-danger {
+    background: linear-gradient(135deg, #ffcdd2, #e57373);
+    color: #b71c1c;
+}
+
+
+/* =========================================================
+   NAVIGATION TABS
+   ========================================================= */
+
+.nav-tabs {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.nav-link {
+    color: #495057;
+    font-weight: 500;
+    padding: 12px 20px;
+    border: none !important;
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    background: #e9ecef;
+    color: #007bff;
+}
+
+.nav-link.active {
+    background: linear-gradient(135deg, #007bff, #00c6ff);
+    color: #fff !important;
+}
+
+
+/* =========================================================
+   REQUEST CARDS
+   ========================================================= */
+
+.request-card {
+    border: none;
+    border-radius: 18px;
+    background: #fff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.request-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.badge-pending {
+    background: #ffc107;
+    color: #fff;
+    font-size: 0.8rem;
+    padding: 5px 8px;
+    border-radius: 10px;
+}
+
+.btn-sm {
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-sm:hover {
+    transform: scale(1.05);
+}
+
+
+/* =========================================================
+   CUSTOM CONFIRMATION OVERLAY
+   ========================================================= */
+
+.confirm-overlay {
+    display: none;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0, 0, 0, 0.60);
+
+    z-index: 99999;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.confirm-overlay.show {
+    display: flex;
+}
+
+
+/* =========================================================
+   CONFIRMATION BOX
+   ========================================================= */
+
+.confirm-box {
+    width: 100%;
+    max-width: 470px;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.30);
+
+    overflow: hidden;
+
+    animation: confirmBoxIn 0.25s ease;
+}
+
+@keyframes confirmBoxIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+
+/* =========================================================
+   CONFIRMATION HEADER
+   ========================================================= */
+
+.confirm-header {
+    padding: 18px 22px;
+
+    background: linear-gradient(
+        135deg,
+        #007bff,
+        #00c6ff
+    );
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.confirm-header h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.confirm-close {
+    background: transparent;
+    border: none;
+
+    color: white;
+
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    opacity: 0.9;
+}
+
+.confirm-close:hover {
+    opacity: 1;
+}
+
+
+/* =========================================================
+   CONFIRMATION BODY
+   ========================================================= */
+
+.confirm-body {
+    padding: 28px 25px 20px;
+}
+
+.confirm-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 18px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e8f5e9;
+
+    color: #198754;
+
+    font-size: 28px;
+}
+
+.confirm-icon.reject {
+    background: #ffebee;
+    color: #dc3545;
+}
+
+.confirm-body h5 {
+    text-align: center;
+
+    color: #343a40;
+
+    font-weight: 600;
+
+    margin-bottom: 12px;
+}
+
+.confirm-body p {
+    text-align: center;
+
+    margin-bottom: 8px;
+
+    color: #495057;
+}
+
+.confirm-warning {
+    text-align: center;
+
+    font-size: 0.85rem;
+
+    color: #6c757d;
+}
+
+
+/* =========================================================
+   CONFIRMATION FOOTER
+   ========================================================= */
+
+.confirm-footer {
+    padding: 15px 22px 22px;
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 12px;
+}
+
+.confirm-footer button {
+    min-width: 130px;
+
+    border-radius: 10px;
+
+    padding: 10px 18px;
+
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+
+@keyframes fadeInUp {
+
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+.card,
+.stats-card,
+.request-card {
+    animation: fadeInUp 0.6s ease both;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 576px) {
+
+    .nav-link {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+    .request-card img {
+        height: 190px !important;
+    }
+
+    .confirm-box {
+        max-width: 95%;
+    }
+
+    .confirm-footer {
+        flex-direction: column;
+    }
+
+    .confirm-footer button,
+    .confirm-footer form {
+        width: 100%;
+    }
+
+    .confirm-footer form button {
+        width: 100%;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block title %}
+Admin Dashboard | PetRescue
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="text-center mb-5">
+
+        <h2 class="fw-bold">
+            🐾 Admin Dashboard
+        </h2>
+
+        <p class="lead">
+            Welcome,
+            <strong>{{ user.username }}</strong>
+            — Manage and review pet rescue requests with ease.
+        </p>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         STATISTICS
+         ===================================================== -->
+
+    <div class="row text-center mb-4">
+
+
+        <!-- PENDING -->
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card stats-card stats-card-warning py-3">
+
+                <div class="card-body">
+
+                    <h6 class="text-uppercase fw-bold mb-2">
+                        Pending Requests
+                    </h6>
+
+                    <h3>
+                        {{ pending_count }}
+                    </h3>
+
+                    <i class="fas fa-clock fa-2x mt-2"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACCEPTED -->
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card stats-card stats-card-success py-3">
+
+                <div class="card-body">
+
+                    <h6 class="text-uppercase fw-bold mb-2">
+                        Accepted Requests
+                    </h6>
+
+                    <h3>
+                        {{ accepted_count }}
+                    </h3>
+
+                    <i class="fas fa-check-circle fa-2x mt-2"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- REJECTED -->
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card stats-card stats-card-danger py-3">
+
+                <div class="card-body">
+
+                    <h6 class="text-uppercase fw-bold mb-2">
+                        Rejected Requests
+                    </h6>
+
+                    <h3>
+                        {{ rejected_count }}
+                    </h3>
+
+                    <i class="fas fa-times-circle fa-2x mt-2"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         NAVIGATION TABS
+         ===================================================== -->
+
+    <ul
+        class="nav nav-tabs mb-4 justify-content-center"
+        id="adminTabs"
+    >
+
+        <li class="nav-item">
+
+            <a
+                class="nav-link active"
+                href="{% url 'admin_pending_requests' %}"
+            >
+
+                <i class="fas fa-clock"></i>
+                Pending
+
+            </a>
+
+        </li>
+
+
+        <li class="nav-item">
+
+            <a
+                class="nav-link"
+                href="{% url 'admin_accepted_requests' %}"
+            >
+
+                <i class="fas fa-check-circle"></i>
+                Accepted
+
+            </a>
+
+        </li>
+
+
+        <li class="nav-item">
+
+            <a
+                class="nav-link"
+                href="{% url 'admin_rejected_requests' %}"
+            >
+
+                <i class="fas fa-times-circle"></i>
+                Rejected
+
+            </a>
+
+        </li>
+
+    </ul>
+
+
+
+    <!-- =====================================================
+         PENDING REQUESTS
+         ===================================================== -->
+
+    <div class="mt-4">
+
+        <div class="row">
+
+            <div class="col-12 text-center mb-4">
+
+                <h4 class="fw-bold text-primary">
+
+                    {{ pending_count }}
+                    Pending Requests
+
+                </h4>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="row">
+
+            {% if recent_pending %}
+
+                {% for req in recent_pending %}
+
+                <div class="col-lg-6 col-xl-4 mb-4">
+
+                    <div class="card request-card h-100 shadow-sm">
+
+
+                        <!-- =================================================
+                             PET IMAGE
+                             ================================================= -->
+
+                        {% if req.pet.image %}
+
+                            <img
+                                src="{{ req.pet.image.url }}"
+                                class="card-img-top rounded-top"
+                                alt="Pet Photo"
+                                style="
+                                    height:220px;
+                                    object-fit:cover;
+                                "
+                            >
+
+                        {% else %}
+
+                            <div
+                                class="
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center
+                                    bg-light
+                                "
+                                style="height:220px;"
+                            >
+
+                                <i
+                                    class="
+                                        fas
+                                        fa-paw
+                                        fa-3x
+                                        text-muted
+                                    "
+                                ></i>
+
+                            </div>
+
+                        {% endif %}
+
+
+
+                        <!-- =================================================
+                             REQUEST DETAILS
+                             ================================================= -->
+
+                        <div class="card-body d-flex flex-column">
+
+
+                            <h5 class="card-title fw-semibold text-dark">
+
+                                {{ req.pet.breed }}
+
+                                <span class="badge badge-pending">
+                                    Pending
+                                </span>
+
+                            </h5>
+
+
+                            <p class="card-text text-secondary small">
+
+                                <strong>Type:</strong>
+                                {{ req.pet.pet_type|title }}
+
+                                <br>
+
+                                <strong>Color:</strong>
+                                {{ req.pet.color }}
+
+                                <br>
+
+                                <strong>Location:</strong>
+                                {{ req.pet.location }}
+
+                                <br>
+
+                                <strong>Date:</strong>
+                                {{ req.created_at|date:"M d, Y" }}
+
+                                <br>
+
+                                <strong>Contact:</strong>
+                                {{ req.user.email }}
+                                /
+                                {{ req.phone_number }}
+
+                            </p>
+
+
+
+                            <!-- =================================================
+                                 ACTION BUTTONS
+                                 ================================================= -->
+
+                            <div class="mt-auto text-center">
+
+
+                                <!-- ================================
+                                     ACCEPT BUTTON
+                                     ================================ -->
+
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm me-2"
+                                    data-status="accepted"
+                                    data-request-id="{{ req.id }}"
+                                    data-pet-name="{{ req.pet.breed|escapejs }}"
+                                    data-action-url="{% url 'update_request_status' req.id %}"
+                                    onclick="openConfirmationFromButton(this)"
+                                >
+
+                                    <i class="fas fa-check"></i>
+
+                                    Accept
+
+                                </button>
+
+
+
+                                <!-- ================================
+                                     REJECT BUTTON
+                                     ================================ -->
+
+                                <button
+                                    type="button"
+                                    class="btn btn-danger btn-sm"
+                                    data-status="rejected"
+                                    data-request-id="{{ req.id }}"
+                                    data-pet-name="{{ req.pet.breed|escapejs }}"
+                                    data-action-url="{% url 'update_request_status' req.id %}"
+                                    onclick="openConfirmationFromButton(this)"
+                                >
+
+                                    <i class="fas fa-times"></i>
+
+                                    Reject
+
+                                </button>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+            {% else %}
+
+                <div class="col-12">
+
+                    <div
+                        class="
+                            alert
+                            alert-info
+                            text-center
+                            shadow-sm
+                        "
+                    >
+
+                        No pending requests found.
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     CUSTOM ON-SCREEN CONFIRMATION
+     ========================================================= -->
+
+<div
+    id="confirmOverlay"
+    class="confirm-overlay"
+    aria-hidden="true"
+>
+
+    <div
+        class="confirm-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+    >
+
+
+        <!-- HEADER -->
+
+        <div class="confirm-header">
+
+            <h5>
+
+                <i class="fas fa-paw me-2"></i>
+
+                Confirm Status Change
+
+            </h5>
+
+
+            <button
+                type="button"
+                class="confirm-close"
+                onclick="closeConfirmation()"
+                aria-label="Close"
+            >
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+
+        <!-- BODY -->
+
+        <div class="confirm-body">
+
+
+            <div
+                id="confirmIcon"
+                class="confirm-icon"
+            >
+
+                <i
+                    id="confirmIconSymbol"
+                    class="fas fa-check"
+                ></i>
+
+            </div>
+
+
+            <h5 id="confirmTitle">
+                Accept Request?
+            </h5>
+
+
+            <p>
+
+                Are you sure you want to
+
+                <strong id="confirmActionText">
+                    accept
+                </strong>
+
+                the request for
+
+                <strong id="confirmPetName">
+                    this pet
+                </strong>?
+
+            </p>
+
+
+            <div class="confirm-warning">
+
+                <i class="fas fa-info-circle me-1"></i>
+
+                This action cannot be undone.
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FOOTER -->
+
+        <div class="confirm-footer">
+
+
+            <!-- CANCEL -->
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                onclick="closeConfirmation()"
+            >
+
+                <i class="fas fa-times me-1"></i>
+
+                Cancel
+
+            </button>
+
+
+
+            <!-- CONFIRM FORM -->
+
+            <form
+                id="confirmForm"
+                method="POST"
+                action=""
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="status"
+                    id="confirmStatus"
+                    value=""
+                >
+
+
+                <button
+                    type="submit"
+                    id="confirmSubmitButton"
+                    class="btn btn-success"
+                >
+
+                    <i class="fas fa-check me-1"></i>
+
+                    Accept Request
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+/*
+ * =========================================================
+ * OPEN CONFIRMATION FROM BUTTON
+ * =========================================================
+ */
+
+function openConfirmationFromButton(button) {
+
+    const status =
+        button.getAttribute('data-status');
+
+    const requestId =
+        button.getAttribute('data-request-id');
+
+    const petName =
+        button.getAttribute('data-pet-name');
+
+    const actionUrl =
+        button.getAttribute('data-action-url');
+
+
+    openConfirmation(
+        status,
+        requestId,
+        petName,
+        actionUrl
+    );
+}
+
+
+
+/*
+ * =========================================================
+ * OPEN CONFIRMATION
+ * =========================================================
+ */
+
+function openConfirmation(
+    status,
+    requestId,
+    petName,
+    actionUrl
+) {
+
+    const overlay =
+        document.getElementById('confirmOverlay');
+
+    const icon =
+        document.getElementById('confirmIcon');
+
+    const iconSymbol =
+        document.getElementById('confirmIconSymbol');
+
+    const title =
+        document.getElementById('confirmTitle');
+
+    const actionText =
+        document.getElementById('confirmActionText');
+
+    const petNameElement =
+        document.getElementById('confirmPetName');
+
+    const statusInput =
+        document.getElementById('confirmStatus');
+
+    const form =
+        document.getElementById('confirmForm');
+
+    const submitButton =
+        document.getElementById('confirmSubmitButton');
+
+
+    /*
+     * Set pet name
+     */
+
+    petNameElement.textContent =
+        petName;
+
+
+    /*
+     * Set Django POST URL
+     */
+
+    form.action =
+        actionUrl;
+
+
+    /*
+     * ACCEPT
+     */
+
+    if (status === 'accepted') {
+
+        actionText.textContent =
+            'accept';
+
+        title.textContent =
+            'Accept Request?';
+
+
+        icon.classList.remove('reject');
+
+        iconSymbol.className =
+            'fas fa-check';
+
+
+        submitButton.className =
+            'btn btn-success';
+
+        submitButton.innerHTML =
+            '<i class="fas fa-check me-1"></i> Accept Request';
+
+
+        statusInput.value =
+            'accepted';
+
+    }
+
+
+    /*
+     * REJECT
+     */
+
+    else if (status === 'rejected') {
+
+        actionText.textContent =
+            'reject';
+
+        title.textContent =
+            'Reject Request?';
+
+
+        icon.classList.add('reject');
+
+        iconSymbol.className =
+            'fas fa-times';
+
+
+        submitButton.className =
+            'btn btn-danger';
+
+        submitButton.innerHTML =
+            '<i class="fas fa-times me-1"></i> Reject Request';
+
+
+        statusInput.value =
+            'rejected';
+
+    }
+
+
+    /*
+     * Show confirmation
+     */
+
+    overlay.classList.add('show');
+
+    overlay.setAttribute(
+        'aria-hidden',
+        'false'
+    );
+
+
+    /*
+     * Prevent background scrolling
+     */
+
+    document.body.style.overflow =
+        'hidden';
+
+}
+
+
+
+/*
+ * =========================================================
+ * CLOSE CONFIRMATION
+ * =========================================================
+ */
+
+function closeConfirmation() {
+
+    const overlay =
+        document.getElementById('confirmOverlay');
+
+
+    overlay.classList.remove('show');
+
+    overlay.setAttribute(
+        'aria-hidden',
+        'true'
+    );
+
+
+    document.body.style.overflow =
+        '';
+
+}
+
+
+
+/*
+ * =========================================================
+ * CLICK OUTSIDE BOX TO CLOSE
+ * =========================================================
+ */
+
+const confirmOverlay =
+    document.getElementById('confirmOverlay');
+
+
+if (confirmOverlay) {
+
+    confirmOverlay.addEventListener(
+        'click',
+        function(event) {
+
+            if (event.target === this) {
+
+                closeConfirmation();
+
+            }
+
+        }
+    );
+
+}
+
+
+
+/*
+ * =========================================================
+ * ESC KEY
+ * =========================================================
+ */
+
+document.addEventListener(
+    'keydown',
+    function(event) {
+
+        if (event.key === 'Escape') {
+
+            const overlay =
+                document.getElementById(
+                    'confirmOverlay'
+                );
+
+
+            if (
+                overlay &&
+                overlay.classList.contains('show')
+            ) {
+
+                closeConfirmation();
+
+            }
+
+        }
+
+    }
+);
+
+
+
+/*
+ * =========================================================
+ * PREVENT DOUBLE SUBMISSION
+ * =========================================================
+ */
+
+const confirmForm =
+    document.getElementById('confirmForm');
+
+
+if (confirmForm) {
+
+    confirmForm.addEventListener(
+        'submit',
+        function() {
+
+            const submitButton =
+                document.getElementById(
+                    'confirmSubmitButton'
+                );
+
+
+            submitButton.disabled =
+                true;
+
+
+            submitButton.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+
+        }
+    );
+
+}
+
+</script>
+
+{% endblock %}
