@@ -142,7 +142,7 @@ STATIC_URL = 'static/'  # URL prefix for static files
 STATICFILES_DIRS = [
     BASE_DIR / 'static',  # Directory containing static files
 ]
-
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # Directory where collectstatic gathers files 
 # Media files (user-uploaded content)
 # Directory where user-uploaded files will be stored
 MEDIA_URL = '/media/'
